@@ -12,6 +12,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <script>
+    try {
+      if (localStorage.getItem("stoned_fx") === "off") {
+        document.documentElement.classList.add("fx-off");
+      }
+    } catch (e) {}
+  </script>
 </head>
 <body>
   <div class="bg-glow" aria-hidden="true"></div>
@@ -78,7 +85,6 @@
         <div class="hero-art" aria-hidden="true">
           <div class="emblem">
             <picture>
-              <source media="(prefers-reduced-motion: reduce)" srcset="assets/logo.png">
               <source srcset="assets/logo.webp" type="image/webp">
               <img class="emblem-logo" src="assets/logo.png" alt="Логотип фамы STONED" width="256" height="256">
             </picture>
@@ -371,6 +377,11 @@
       <span>© <span id="year">2026</span> STONED family · since 2021</span>
     </div>
   </footer>
+
+  <button class="fx-toggle" id="fx-toggle" type="button" role="switch" aria-checked="true">
+    <span class="fx-toggle-track" aria-hidden="true"><span class="fx-toggle-knob"></span></span>
+    <span class="fx-toggle-text">Анимация вкл</span>
+  </button>
 
   <script src="js/app.js"></script>
 </body>

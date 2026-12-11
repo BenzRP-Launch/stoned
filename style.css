@@ -155,10 +155,85 @@ body.has-pointer .cursor-glow {
   pointer-events: none;
 }
 
-@media (pointer: coarse), (prefers-reduced-motion: reduce) {
+.fx-off .cursor-glow {
+  display: none;
+}
+
+.fx-off *,
+.fx-off *::before,
+.fx-off *::after {
+  animation-play-state: paused !important;
+}
+
+@media (pointer: coarse) {
   .cursor-glow {
     display: none;
   }
+}
+
+/* переключатель фоновой анимации */
+.fx-toggle {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 90;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 13px 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: rgba(7, 7, 7, 0.82);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.fx-toggle:hover {
+  color: var(--text);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.fx-toggle-track {
+  position: relative;
+  display: block;
+  width: 30px;
+  height: 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: #0d0d0d;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.fx-toggle-knob {
+  position: absolute;
+  top: 50%;
+  left: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #7a7a72;
+  transform: translateY(-50%);
+  transition: left 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.fx-toggle[aria-checked="true"] {
+  color: var(--text);
+}
+
+.fx-toggle[aria-checked="true"] .fx-toggle-track {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.fx-toggle[aria-checked="true"] .fx-toggle-knob {
+  left: 16px;
+  background: #ffffff;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.6);
 }
 
 .bg-noise {
@@ -454,6 +529,7 @@ body.has-pointer .cursor-glow {
 .hero {
   position: relative;
   padding: clamp(48px, 7vw, 90px) 0 clamp(56px, 7vw, 96px);
+  overflow-x: clip;
 }
 
 .hero-grid {
@@ -573,6 +649,8 @@ body.has-pointer .cursor-glow {
   border-radius: 50%;
   display: grid;
   place-items: center;
+  transform-style: preserve-3d;
+  will-change: transform;
   background:
     radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.09), transparent 58%),
     radial-gradient(circle at 70% 80%, rgba(255, 255, 255, 0.05), transparent 60%),
@@ -618,6 +696,12 @@ body.has-pointer .cursor-glow {
   border-radius: 50%;
   mix-blend-mode: screen;
   filter: brightness(1.14) contrast(1.05) drop-shadow(0 0 26px rgba(255, 255, 255, 0.18));
+  animation: emblem-turn 42s linear infinite;
+  will-change: transform;
+}
+
+@keyframes emblem-turn {
+  to { transform: rotate(360deg); }
 }
 
 .orb {
@@ -2040,25 +2124,6 @@ input[type="number"]::-webkit-inner-spin-button {
   .footer-bottom {
     justify-content: center;
     text-align: center;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-
-  .hero-copy > * {
-    opacity: 1;
-  }
-
-  .reveal {
-    opacity: 1;
-    transform: none;
+    padding-bottom: 66px;
   }
 }

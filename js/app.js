@@ -33,6 +33,9 @@ const STORAGE_KEY = "stoned_applications_v1";
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
+/* управление фоновыми эффектами (см. setupFxToggle) */
+const fx = { particles: null, cursor: null, emblem: null };
+
 const formatHours = (n) => `${Number(n).toLocaleString("ru-RU")} ч`;
 const escapeHtml = (str) =>
   String(str).replace(/[&<>"']/g, (ch) => ({
@@ -414,6 +417,82 @@ function setupAdmin() {
 
 /* ---------------- boot ---------------- */
 
+/* ---------------- emblem tilt ---------------- */
+
+function setupEmblemTilt() {
+  const emblem = $(".emblem");
+  if (!emblem) return;
+  if (!window.matchMedia("(pointer: fine)").matches) return;
+
+  let targetX = 0;
+  let targetY = 0;
+  let x = 0;
+  let y = 0;
+  let frame = null;
+  let rect = null;
+  let enabled = !document.documentElement.classList.contains("fx-off");
+
+  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+  const render = () => {
+    x += (targetX - x) * 0.08;
+    y += (targetY - y) * 0.08;
+
+    const rotX = (-y * 10).toFixed(2);
+    const rotY = (x * 12).toFixed(2);
+    const shiftX = (x * 7).toFixed(2);
+    const shiftY = (y * 7).toFixed(2);
+
+    emblem.style.transform =
+      `perspective(900px) rotateX(${rotX}deg) rotateY(${rotY}deg) translate3d(${shiftX}px, ${shiftY}px, 0)`;
+
+    const settled = Math.abs(targetX - x) < 0.001 && Math.abs(targetY - y) < 0.001;
+    frame = settled ? null : requestAnimationFrame(render);
+  };
+
+  const start = () => {
+    if (!frame) frame = requestAnimationFrame(render);
+  };
+
+  window.addEventListener(
+    "pointermove",
+    (event) => {
+      if (event.pointerType === "touch" || !enabled) return;
+      rect = emblem.getBoundingClientRect();
+      const halfW = rect.width / 2 || 1;
+      const halfH = rect.height / 2 || 1;
+      targetX = clamp((event.clientX - (rect.left + halfW)) / halfW, -1, 1);
+      targetY = clamp((event.clientY - (rect.top + halfH)) / halfH, -1, 1);
+      start();
+    },
+    { passive: true }
+  );
+
+  const reset = () => {
+    targetX = 0;
+    targetY = 0;
+    start();
+  };
+
+  document.documentElement.addEventListener("mouseleave", reset);
+  window.addEventListener("blur", reset);
+
+  return {
+    setEnabled(on) {
+      enabled = on;
+      if (!on) {
+        if (frame) {
+          cancelAnimationFrame(frame);
+          frame = null;
+        }
+        emblem.style.transform = "";
+      } else {
+        reset();
+      }
+    },
+  };
+}
+
 /* ---------------- background particles ---------------- */
 
 function setupParticles() {
@@ -422,7 +501,6 @@ function setupParticles() {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
 
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const TAU = Math.PI * 2;
   const pointer = { x: -9999, y: -9999, active: false };
   const repelRadius = 210;
@@ -433,6 +511,7 @@ function setupParticles() {
   let particles = [];
   let frame = null;
   let time = 0;
+  let enabled = !document.documentElement.classList.contains("fx-off");
 
   const rand = (min, max) => min + Math.random() * (max - min);
 
@@ -441,7 +520,8 @@ function setupParticles() {
     particles = Array.from({ length: count }, () => {
       const roll = Math.random();
       const radius =
-        roll < 0.45 ? rand(0.9, 1.7) : roll < 0.82 ? rand(1.8, 3.1) : rand(3.3, 5);      const baseX = rand(0, width);
+        roll < 0.45 ? rand(0.9, 1.7) : roll < 0.82 ? rand(1.8, 3.1) : rand(3.3, 5);
+      const baseX = rand(0, width);
       const baseY = rand(0, height);
       return {
         baseX,
@@ -474,7 +554,13 @@ function setupParticles() {
 
   function drawStatic() {
     ctx.clearRect(0, 0, width, height);
-    particles.forEach(drawDot);
+    for (const p of particles) {
+      p.x = p.baseX;
+      p.y = p.baseY;
+      p.vx = 0;
+      p.vy = 0;
+      drawDot(p);
+    }
   }
 
   function tick() {
@@ -511,7 +597,7 @@ function setupParticles() {
   }
 
   function start() {
-    if (reduceMotion || frame) return;
+    if (!enabled || frame) return;
     frame = requestAnimationFrame(tick);
   }
 
@@ -530,38 +616,49 @@ function setupParticles() {
     canvas.height = Math.round(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     createParticles();
-    if (reduceMotion) drawStatic();
+    if (!enabled) drawStatic();
   }
 
-  if (!reduceMotion) {
-    window.addEventListener(
-      "pointermove",
-      (event) => {
-        if (event.pointerType === "touch") return;
-        pointer.x = event.clientX;
-        pointer.y = event.clientY;
-        pointer.active = true;
-      },
-      { passive: true }
-    );
+  window.addEventListener(
+    "pointermove",
+    (event) => {
+      if (event.pointerType === "touch") return;
+      pointer.x = event.clientX;
+      pointer.y = event.clientY;
+      pointer.active = true;
+    },
+    { passive: true }
+  );
 
-    document.documentElement.addEventListener("mouseleave", () => {
-      pointer.active = false;
-    });
+  document.documentElement.addEventListener("mouseleave", () => {
+    pointer.active = false;
+  });
 
-    window.addEventListener("blur", () => {
-      pointer.active = false;
-    });
+  window.addEventListener("blur", () => {
+    pointer.active = false;
+  });
 
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden) stop();
-      else start();
-    });
-  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stop();
+    else start();
+  });
 
   window.addEventListener("resize", resize, { passive: true });
   resize();
-  start();
+  if (enabled) start();
+  else drawStatic();
+
+  return {
+    setEnabled(on) {
+      enabled = on;
+      if (on) {
+        start();
+      } else {
+        stop();
+        drawStatic();
+      }
+    },
+  };
 }
 
 /* ---------------- cursor glow ---------------- */
@@ -571,7 +668,6 @@ function setupCursorGlow() {
   const bg = $(".bg-glow");
   if (!glow || !bg) return;
   if (!window.matchMedia("(pointer: fine)").matches) return;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   const body = document.body;
   let targetX = 0;
@@ -582,6 +678,8 @@ function setupCursorGlow() {
   let shiftY = 0;
   let placed = false;
   let frame = null;
+  let enabled = !document.documentElement.classList.contains("fx-off");
+  let pointerActive = false;
 
   const render = () => {
     x += (targetX - x) * 0.16;
@@ -619,23 +717,77 @@ function setupCursorGlow() {
         y = targetY;
         placed = true;
       }
+      pointerActive = true;
+      if (!enabled) return;
       body.classList.add("has-pointer");
       start();
     },
     { passive: true }
   );
 
-  const hide = () => body.classList.remove("has-pointer");
+  const hide = () => {
+    pointerActive = false;
+    body.classList.remove("has-pointer");
+  };
   document.documentElement.addEventListener("mouseleave", hide);
   window.addEventListener("blur", hide);
+
+  return {
+    setEnabled(on) {
+      enabled = on;
+      if (!on) {
+        if (frame) {
+          cancelAnimationFrame(frame);
+          frame = null;
+        }
+        body.classList.remove("has-pointer");
+      } else if (pointerActive) {
+        body.classList.add("has-pointer");
+        start();
+      }
+    },
+  };
+}
+
+/* ---------------- fx toggle ---------------- */
+
+function setupFxToggle() {
+  const toggle = $("#fx-toggle");
+  if (!toggle) return;
+
+  const root = document.documentElement;
+  const label = $(".fx-toggle-text", toggle);
+  let enabled = !root.classList.contains("fx-off");
+
+  const apply = (on) => {
+    enabled = on;
+    root.classList.toggle("fx-off", !on);
+    toggle.setAttribute("aria-checked", String(on));
+    if (label) label.textContent = on ? "Анимация вкл" : "Анимация выкл";
+
+    if (fx.particles) fx.particles.setEnabled(on);
+    if (fx.cursor) fx.cursor.setEnabled(on);
+    if (fx.emblem) fx.emblem.setEnabled(on);
+
+    try {
+      localStorage.setItem("stoned_fx", on ? "on" : "off");
+    } catch {
+      /* приватный режим — просто не запоминаем */
+    }
+  };
+
+  toggle.addEventListener("click", () => apply(!enabled));
+  apply(enabled);
 }
 
 document.addEventListener("DOMContentLoaded", () => {
   renderRoster();
   setupReveal();
   setupNav();
-  setupParticles();
-  setupCursorGlow();
+  fx.emblem = setupEmblemTilt() || null;
+  fx.particles = setupParticles() || null;
+  fx.cursor = setupCursorGlow() || null;
+  setupFxToggle();
 
   const year = $("#year");
   if (year) year.textContent = String(new Date().getFullYear());
