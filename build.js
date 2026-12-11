@@ -23,7 +23,7 @@ const OBFUSCATOR_OPTIONS = {
   disableConsoleOutput: true,
   identifierNamesGenerator: "hexadecimal",
   numbersToExpressions: true,
-  renameGlobals: false,
+  renameGlobals: true,
   selfDefending: true,
   simplify: true,
   splitStrings: true,
