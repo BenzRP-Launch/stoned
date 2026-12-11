@@ -414,6 +414,156 @@ function setupAdmin() {
 
 /* ---------------- boot ---------------- */
 
+/* ---------------- background particles ---------------- */
+
+function setupParticles() {
+  const canvas = $("#bg-particles");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const TAU = Math.PI * 2;
+  const pointer = { x: -9999, y: -9999, active: false };
+  const repelRadius = 210;
+
+  let width = 0;
+  let height = 0;
+  let dpr = 1;
+  let particles = [];
+  let frame = null;
+  let time = 0;
+
+  const rand = (min, max) => min + Math.random() * (max - min);
+
+  function createParticles() {
+    const count = Math.round(Math.min(120, Math.max(48, (width * height) / 15000)));
+    particles = Array.from({ length: count }, () => {
+      const roll = Math.random();
+      const radius =
+        roll < 0.45 ? rand(0.9, 1.7) : roll < 0.82 ? rand(1.8, 3.1) : rand(3.3, 5);      const baseX = rand(0, width);
+      const baseY = rand(0, height);
+      return {
+        baseX,
+        baseY,
+        x: baseX,
+        y: baseY,
+        vx: 0,
+        vy: 0,
+        radius,
+        alpha: rand(0.18, 0.55) * (radius < 1.7 ? 0.8 : 1),
+        drift: rand(0.15, 0.5),
+        phase: rand(0, TAU),
+      };
+    });
+  }
+
+  function drawDot(p) {
+    if (p.radius > 2.4) {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.radius * 2.6, 0, TAU);
+      ctx.fillStyle = `rgba(255, 255, 255, ${p.alpha * 0.12})`;
+      ctx.fill();
+    }
+
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.radius, 0, TAU);
+    ctx.fillStyle = `rgba(255, 255, 255, ${p.alpha})`;
+    ctx.fill();
+  }
+
+  function drawStatic() {
+    ctx.clearRect(0, 0, width, height);
+    particles.forEach(drawDot);
+  }
+
+  function tick() {
+    time += 0.016;
+    ctx.clearRect(0, 0, width, height);
+
+    for (const p of particles) {
+      const targetX = p.baseX + Math.sin(time * p.drift + p.phase) * 16;
+      const targetY = p.baseY + Math.cos(time * p.drift * 0.85 + p.phase * 1.6) * 12;
+
+      if (pointer.active) {
+        const dx = p.x - pointer.x;
+        const dy = p.y - pointer.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < repelRadius && dist > 0.001) {
+          const force = 1 - dist / repelRadius;
+          const push = force * 11;
+          p.vx += (dx / dist) * push;
+          p.vy += (dy / dist) * push;
+        }
+      }
+
+      p.vx += (targetX - p.x) * 0.014;
+      p.vy += (targetY - p.y) * 0.014;
+      p.vx *= 0.9;
+      p.vy *= 0.9;
+      p.x += p.vx;
+      p.y += p.vy;
+
+      drawDot(p);
+    }
+
+    frame = requestAnimationFrame(tick);
+  }
+
+  function start() {
+    if (reduceMotion || frame) return;
+    frame = requestAnimationFrame(tick);
+  }
+
+  function stop() {
+    if (frame) {
+      cancelAnimationFrame(frame);
+      frame = null;
+    }
+  }
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    createParticles();
+    if (reduceMotion) drawStatic();
+  }
+
+  if (!reduceMotion) {
+    window.addEventListener(
+      "pointermove",
+      (event) => {
+        if (event.pointerType === "touch") return;
+        pointer.x = event.clientX;
+        pointer.y = event.clientY;
+        pointer.active = true;
+      },
+      { passive: true }
+    );
+
+    document.documentElement.addEventListener("mouseleave", () => {
+      pointer.active = false;
+    });
+
+    window.addEventListener("blur", () => {
+      pointer.active = false;
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stop();
+      else start();
+    });
+  }
+
+  window.addEventListener("resize", resize, { passive: true });
+  resize();
+  start();
+}
+
 /* ---------------- cursor glow ---------------- */
 
 function setupCursorGlow() {
@@ -484,6 +634,7 @@ document.addEventListener("DOMContentLoaded", () => {
   renderRoster();
   setupReveal();
   setupNav();
+  setupParticles();
   setupCursorGlow();
 
   const year = $("#year");
