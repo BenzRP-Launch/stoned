@@ -414,10 +414,77 @@ function setupAdmin() {
 
 /* ---------------- boot ---------------- */
 
+/* ---------------- cursor glow ---------------- */
+
+function setupCursorGlow() {
+  const glow = $("#cursor-glow");
+  const bg = $(".bg-glow");
+  if (!glow || !bg) return;
+  if (!window.matchMedia("(pointer: fine)").matches) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const body = document.body;
+  let targetX = 0;
+  let targetY = 0;
+  let x = 0;
+  let y = 0;
+  let shiftX = 0;
+  let shiftY = 0;
+  let placed = false;
+  let frame = null;
+
+  const render = () => {
+    x += (targetX - x) * 0.16;
+    y += (targetY - y) * 0.16;
+
+    const wantShiftX = (targetX / window.innerWidth - 0.5) * -26;
+    const wantShiftY = (targetY / window.innerHeight - 0.5) * -20;
+    shiftX += (wantShiftX - shiftX) * 0.07;
+    shiftY += (wantShiftY - shiftY) * 0.07;
+
+    glow.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    bg.style.transform = `translate3d(${shiftX}px, ${shiftY}px, 0) scale(1.06)`;
+
+    const moving =
+      Math.abs(targetX - x) > 0.2 ||
+      Math.abs(targetY - y) > 0.2 ||
+      Math.abs(wantShiftX - shiftX) > 0.05 ||
+      Math.abs(wantShiftY - shiftY) > 0.05;
+
+    frame = moving ? requestAnimationFrame(render) : null;
+  };
+
+  const start = () => {
+    if (!frame) frame = requestAnimationFrame(render);
+  };
+
+  window.addEventListener(
+    "pointermove",
+    (event) => {
+      if (event.pointerType === "touch") return;
+      targetX = event.clientX;
+      targetY = event.clientY;
+      if (!placed) {
+        x = targetX;
+        y = targetY;
+        placed = true;
+      }
+      body.classList.add("has-pointer");
+      start();
+    },
+    { passive: true }
+  );
+
+  const hide = () => body.classList.remove("has-pointer");
+  document.documentElement.addEventListener("mouseleave", hide);
+  window.addEventListener("blur", hide);
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   renderRoster();
   setupReveal();
   setupNav();
+  setupCursorGlow();
 
   const year = $("#year");
   if (year) year.textContent = String(new Date().getFullYear());
