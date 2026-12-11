@@ -2,12 +2,15 @@
 
 Статический сайт: чистый чёрно-белый неон. Без сборки и зависимостей — просто открой `index.html`.
 
+**Сайт:** https://stoned.dpdns.org/
+
 ```
 stoned/
 ├─ index.html   — разметка страницы
 ├─ style.css    — все стили и адаптив
 ├─ js/app.js    — состав и анимации
 ├─ assets/      — логотип и favicon
+├─ CNAME        — кастомный домен для GitHub Pages
 └─ README.md
 ```
 
@@ -79,12 +82,29 @@ const CONFIG = {
 
 Чтобы поменять приглашение, замени `https://discord.gg/HQMVjaK86s` на новую ссылку по всему файлу.
 
-## 3. Как опубликовать
+## 3. Домен и публикация
 
 Сайт уже выложен на GitHub Pages:
 
-- **Сайт:** https://benzrp-launch.github.io/stoned/
+- **Сайт:** https://stoned.dpdns.org/
 - **Репозиторий:** https://github.com/BenzRP-Launch/stoned
+
+Домен `stoned.dpdns.org` бесплатно зарегистрирован в **DigitalPlat Domains**, DNS — их же (`dns1.digitalplat.org`, `dns2.digitalplat.org`). В корне домена (`@`) стоят A/AAAA-записи GitHub Pages:
+
+```
+A     185.199.108.153
+A     185.199.109.153
+A     185.199.110.153
+A     185.199.111.153
+AAAA  2606:50c0:8000::153
+AAAA  2606:50c0:8001::153
+AAAA  2606:50c0:8002::153
+AAAA  2606:50c0:8003::153
+```
+
+В репозитории лежит файл `CNAME` с доменом, а в настройках Pages включён **Enforce HTTPS**.
+
+> Важно: на бесплатном плане GitHub Pages работает только у **публичного** репозитория. Если сделать репозиторий приватным, сайт перестанет открываться.
 
 После правок в папке `stoned`:
 
@@ -100,7 +120,7 @@ GitHub Pages пересоберётся автоматически за мину
 
 ## 4. Проверка сайта
 
-1. Открой https://benzrp-launch.github.io/stoned/.
+1. Открой https://stoned.dpdns.org/.
 2. Нажми «Вступить в Discord» — должна открыться ссылка `https://discord.gg/HQMVjaK86s`.
 3. Проверь состав, часы и мобильную версию.
 
