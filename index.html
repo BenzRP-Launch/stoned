@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>STONED — фама GTA5 RP</title>
-  <meta name="description" content="STONED — фама на GTA5 RP с 2021 года. Состав, правила, роли и набор: VZP, RP, FARM, CAPT. Подай заявку онлайн.">
+  <meta name="description" content="STONED — фама на GTA5 RP с 2021 года. Состав, правила, роли и набор: VZP, RP, FARM, CAPT. Заходи в Discord.">
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="apple-touch-icon" href="assets/favicon.png">
   <link rel="preload" as="image" href="assets/logo.webp" type="image/webp">
@@ -27,11 +27,11 @@
       <a href="#about">О фаме</a>
       <a href="#roster">Состав</a>
       <a href="#roles">Роли</a>
-      <a href="#apply">Заявка</a>
+      <a href="https://discord.gg/HQMVjaK86s" target="_blank" rel="noopener">Discord</a>
     </nav>
 
     <div class="header-actions">
-      <a href="#apply" class="btn btn-primary btn-sm">Подать заявку</a>
+      <a href="https://discord.gg/HQMVjaK86s" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Вступить в Discord</a>
       <button class="burger" id="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="site-nav">
         <span></span><span></span><span></span>
       </button>
@@ -50,7 +50,7 @@
             свой район — с 2021 года. Если готов доказать делом — место в составе есть.
           </p>
           <div class="hero-actions">
-            <a href="#apply" class="btn btn-primary">Подать заявку <span aria-hidden="true">→</span></a>
+            <a href="https://discord.gg/HQMVjaK86s" target="_blank" rel="noopener" class="btn btn-primary">Вступить в Discord <span aria-hidden="true">→</span></a>
             <a href="#about" class="btn btn-ghost">Узнать о фаме</a>
           </div>
           <ul class="hero-stats">
@@ -298,23 +298,23 @@
           <span class="eyebrow">04 — Набор</span>
           <h2>Хочешь<br><span class="accent">в STONED?</span></h2>
           <p class="section-sub">
-            Заполни заявку честно: ник, часы и пара слов о себе. Фейковые часы и
-            «я всё умею» видны на первом же собеседовании.
+            Весь набор — в Discord. Заходи на сервер, читай канал набора и пиши старшим.
+            Фейковые часы и «я всё умею» видны на первом же собеседовании.
           </p>
 
           <ol class="steps">
             <li>
               <span class="step-num">1</span>
               <div>
-                <h3>Заполни заявку</h3>
-                <p>Ник, часы в GTA5 RP и рассказ о себе.</p>
+                <h3>Заходи в Discord</h3>
+                <p>Открой приглашение и авторизуйся на сервере.</p>
               </div>
             </li>
             <li>
               <span class="step-num">2</span>
               <div>
-                <h3>Дождись ответа</h3>
-                <p>Старшие смотрят заявку и пишут тебе в Discord или Telegram.</p>
+                <h3>Напиши старшим</h3>
+                <p>Ник, часы в GTA5 RP и пара слов о себе — в канале набора.</p>
               </div>
             </li>
             <li>
@@ -328,67 +328,21 @@
 
           <div class="apply-note">
             <span class="pulse-dot"></span>
-            Обычно отвечаем в течение 24 часов. Заявки без микрофона не рассматриваем.
+            Обычно отвечаем в течение 24 часов. Без микрофона не берём.
           </div>
         </div>
 
         <div class="apply-card reveal">
-          <form id="apply-form" novalidate autocomplete="off">
-            <h3 class="form-title">Заявка в фаму</h3>
-            <p class="form-sub">Все поля со звёздочкой обязательны.</p>
-
-            <div class="form-row">
-              <div class="field">
-                <label for="nick">Ник в игре <span>*</span></label>
-                <input type="text" id="nick" name="nick" placeholder="Например, MORPH" maxlength="32" required>
-                <small class="field-msg" data-msg-for="nick"></small>
-              </div>
-              <div class="field">
-                <label for="contact">Discord / Telegram</label>
-                <input type="text" id="contact" name="contact" placeholder="nickname или @username" maxlength="64">
-                <small class="field-msg" data-msg-for="contact"></small>
-              </div>
-            </div>
-
-            <div class="field">
-              <label for="hours">Сколько часов в GTA5 RP <span>*</span></label>
-              <input type="number" id="hours" name="hours" placeholder="Например, 1200" min="1" max="100000" step="1" inputmode="numeric" required>
-              <small class="field-msg" data-msg-for="hours"></small>
-            </div>
-
-            <div class="field">
-              <label for="about">Расскажи о себе <span>*</span></label>
-              <textarea id="about" name="about" rows="5" minlength="30" maxlength="1200" placeholder="Опыт в фамах, сколько играешь, онлайн по дням, чем будешь полезен и почему именно STONED..." required></textarea>
-              <div class="field-foot">
-                <small class="field-msg" data-msg-for="about"></small>
-                <span class="char-count" id="char-count">0 / 1200</span>
-              </div>
-            </div>
-
-            <label class="check">
-              <input type="checkbox" id="agree" name="agree" required>
-              <span>Ознакомлен с правилами фамы и готов к голосовому собеседованию</span>
-            </label>
-            <small class="field-msg" data-msg-for="agree"></small>
-
-            <button type="submit" class="btn btn-primary btn-block" id="submit-btn">
-              Отправить заявку <span aria-hidden="true">→</span>
-            </button>
-            <p class="form-fineprint">Отправляя заявку, ты соглашаешься на обработку данных внутри фамы.</p>
-          </form>
-
-          <div class="success" id="success" hidden>
-            <div class="success-check" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-            </div>
-            <h3>Заявка отправлена</h3>
-            <p>Мы получили твою заявку. Старшие посмотрят её и свяжутся с тобой в течение 24 часов.</p>
-            <div class="success-meta">
-              <div><span>Номер</span><b id="success-ticket">—</b></div>
-              <div><span>Ник</span><b id="success-nick">—</b></div>
-              <div><span>Часы</span><b id="success-hours">—</b></div>
-            </div>
-            <button type="button" class="btn btn-ghost" id="apply-more">Отправить ещё одну</button>
+          <div class="discord-card">
+            <span class="discord-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.369a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.249a18.27 18.27 0 0 0-5.487 0 12.6 12.6 0 0 0-.617-1.25.077.077 0 0 0-.079-.036A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.056 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.009c.12.099.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.331c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+            </span>
+            <h3 class="form-title">Набор — в Discord</h3>
+            <p class="form-sub">Заходи на сервер: там заявки, общение и собеседование голосом.</p>
+            <a class="btn btn-primary btn-block" href="https://discord.gg/HQMVjaK86s" target="_blank" rel="noopener">
+              Вступить в Discord <span aria-hidden="true">→</span>
+            </a>
+            <p class="form-fineprint">discord.gg/HQMVjaK86s</p>
           </div>
         </div>
       </div>
@@ -408,32 +362,13 @@
         <a href="#about">О фаме</a>
         <a href="#roster">Состав</a>
         <a href="#roles">Роли</a>
-        <a href="#apply">Заявка</a>
+        <a href="https://discord.gg/HQMVjaK86s" target="_blank" rel="noopener">Discord</a>
       </nav>
     </div>
     <div class="container footer-bottom">
       <span>© <span id="year">2026</span> STONED family · since 2021</span>
-      <button type="button" class="admin-link" id="admin-open">Панель заявок</button>
     </div>
   </footer>
-
-  <!-- ADMIN (локально) -->
-  <div class="admin-modal" id="admin-modal" hidden>
-    <div class="admin-card" role="dialog" aria-modal="true" aria-labelledby="admin-title">
-      <div class="admin-head">
-        <div>
-          <h3 id="admin-title">Заявки</h3>
-          <p>Сохраняются в этом браузере, если не настроен Discord-вебхук.</p>
-        </div>
-        <button type="button" class="icon-btn" id="admin-close" aria-label="Закрыть">✕</button>
-      </div>
-      <div class="admin-list" id="admin-list"></div>
-      <div class="admin-actions">
-        <button type="button" class="btn btn-ghost btn-sm" id="admin-export">Экспорт JSON</button>
-        <button type="button" class="btn btn-danger btn-sm" id="admin-clear">Очистить</button>
-      </div>
-    </div>
-  </div>
 
   <script src="js/app.js"></script>
 </body>

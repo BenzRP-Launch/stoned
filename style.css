@@ -1231,6 +1231,37 @@ img, svg {
     inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
+.discord-card {
+  text-align: center;
+  padding: clamp(6px, 1.6vw, 14px) 0;
+}
+
+.discord-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 78px;
+  height: 78px;
+  margin-bottom: 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 25%, rgba(255, 255, 255, 0.14), transparent 70%),
+    #0a0a0a;
+  box-shadow: 0 0 34px rgba(255, 255, 255, 0.1), inset 0 0 18px rgba(255, 255, 255, 0.06);
+}
+
+.discord-icon svg {
+  width: 38px;
+  height: 38px;
+  color: #fff;
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.25));
+}
+
+.discord-card .form-sub {
+  max-width: 320px;
+  margin: 8px auto 26px;
+}
+
 .form-title {
   font-family: var(--font-head);
   font-size: 21px;
