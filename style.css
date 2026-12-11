@@ -1075,6 +1075,19 @@ body.has-pointer .cursor-glow {
   margin-top: 6px;
 }
 
+.member-link {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.35);
+  text-underline-offset: 3px;
+  transition: color 0.2s ease, text-decoration-color 0.2s ease;
+}
+
+.member-link:hover {
+  color: #ffffff;
+  text-decoration-color: var(--accent);
+}
+
 .member-meta {
   display: flex;
   flex-wrap: wrap;

@@ -17,7 +17,7 @@ const CONFIG = {
     { nick: "chupa", roleKey: "owner", role: "Овнер", hours: 11290, since: 2021, note: "chupapochka. · twitch.tv/chupa_qq" },
     { nick: "OWNER", roleKey: "dep", role: "Деп-лидер", hours: 5210, since: 2022, note: ".podsolyami. · tier 1" },
     { nick: "NIKITA", roleKey: "dep", role: "Деп-лидер", hours: 8743, since: 2022, note: "valerapylesos" },
-    { nick: "MIN1X", roleKey: "high", role: "Хай-состав", hours: 4142, since: 2025, note: "min1x_" },
+    { nick: "MIN1X", roleKey: "high", role: "Хай-состав", hours: 4142, since: 2025, note: "min1x_ · twitch.tv/min1xw" },
     { nick: "sayko", roleKey: "high", role: "Хай-состав", hours: 3411, since: 2025, note: "korolevskiy_xvil" },
     { nick: "sever", roleKey: "main", role: "Мейн", hours: 4956, since: 2023, note: "masonnewb" },
     { nick: "nate", roleKey: "main", role: "Мейн", hours: 8921, since: 2023, note: "krayzel337 · twitch.tv/krayze_v_ghetto" },
@@ -48,6 +48,21 @@ const escapeHtml = (str) =>
 
 /* ---------------- roster ---------------- */
 
+const TWITCH_RE = /^(?:https?:\/\/)?(?:www\.)?(twitch\.tv\/[A-Za-z0-9_]+)\/?$/i;
+
+/* делает ссылки на twitch.tv кликабельными прямо в заметке участника */
+function formatNote(note) {
+  return String(note || "")
+    .split(/\s*·\s*/)
+    .map((part) => {
+      const match = part.match(TWITCH_RE);
+      if (!match) return escapeHtml(part);
+      const label = match[1];
+      return `<a class="member-link" href="https://www.${label}" target="_blank" rel="noopener">${escapeHtml(label)}</a>`;
+    })
+    .join(" · ");
+}
+
 function memberCard(member, isLeader) {
   const initial = escapeHtml((member.nick || "?").trim().charAt(0).toUpperCase());
   return `
@@ -56,7 +71,7 @@ function memberCard(member, isLeader) {
       <div class="member-body">
         <span class="role-chip">${escapeHtml(member.role)}</span>
         <h3 class="member-name">${escapeHtml(member.nick)}</h3>
-        <p class="member-note">${escapeHtml(member.note)}</p>
+        <p class="member-note">${formatNote(member.note)}</p>
         <div class="member-meta">
           <span class="member-hours">${formatHours(member.hours)}</span>
           <span class="member-since">в фаме с ${escapeHtml(member.since)}</span>
