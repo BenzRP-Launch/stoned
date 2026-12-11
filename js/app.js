@@ -1,0 +1,426 @@
+/* =========================================================
+   STONED family — site logic
+   Всё, что нужно менять для реальных данных — в объекте CONFIG ниже.
+   ========================================================= */
+
+const CONFIG = {
+  familyName: "STONED",
+  since: 2021,
+  totalMembers: 120,
+
+  /* Ссылка на вебхук Discord. Пока пусто — заявки сохраняются
+     только в браузере (смотреть через «Панель заявок» в подвале).
+     Инструкция — в README.md */
+  discordWebhook: "",
+
+  members: [
+    { nick: "chupa", roleKey: "owner", role: "Овнер", hours: 11290, since: 2021, note: "chupapochka. · twitch.tv/chupa_qq" },
+    { nick: "OWNER", roleKey: "dep", role: "Деп-лидер", hours: 5210, since: 2022, note: ".podsolyami. · tier 1" },
+    { nick: "NIKITA", roleKey: "dep", role: "Деп-лидер", hours: 8743, since: 2022, note: "valerapylesos" },
+    { nick: "MIN1X", roleKey: "high", role: "Хай-состав", hours: 4142, since: 2025, note: "min1x_" },
+    { nick: "sayko", roleKey: "high", role: "Хай-состав", hours: 3411, since: 2025, note: "korolevskiy_xvil" },
+    { nick: "sever", roleKey: "main", role: "Мейн", hours: 4956, since: 2023, note: "masonnewb" },
+    { nick: "nate", roleKey: "main", role: "Мейн", hours: 8921, since: 2023, note: "krayzel337 · twitch.tv/krayze_v_ghetto" },
+    { nick: "holo", roleKey: "main", role: "Мейн", hours: 2872, since: 2024, note: "holoholo134" },
+    { nick: "chris", roleKey: "main", role: "Мейн", hours: 1921, since: 2024, note: "lxst4" },
+    { nick: "logan", roleKey: "recruit", role: "Рекрут", hours: 5798, since: 2026, note: "disbalanc · испытательный срок" },
+  ],
+};
+
+
+const STORAGE_KEY = "stoned_applications_v1";
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+const formatHours = (n) => `${Number(n).toLocaleString("ru-RU")} ч`;
+const escapeHtml = (str) =>
+  String(str).replace(/[&<>"']/g, (ch) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  }[ch]));
+
+/* ---------------- roster ---------------- */
+
+function memberCard(member, isLeader) {
+  const initial = escapeHtml((member.nick || "?").trim().charAt(0).toUpperCase());
+  return `
+    <article class="member-card ${isLeader ? "leader" : ""} reveal" data-role-key="${escapeHtml(member.roleKey)}">
+      <div class="member-avatar">${initial}</div>
+      <div class="member-body">
+        <span class="role-chip">${escapeHtml(member.role)}</span>
+        <h3 class="member-name">${escapeHtml(member.nick)}</h3>
+        <p class="member-note">${escapeHtml(member.note)}</p>
+        <div class="member-meta">
+          <span class="member-hours">${formatHours(member.hours)}</span>
+          <span class="member-since">в фаме с ${escapeHtml(member.since)}</span>
+        </div>
+      </div>
+    </article>`;
+}
+
+function renderRoster() {
+  const leadership = CONFIG.members.filter((m) => m.roleKey === "owner" || m.roleKey === "dep");
+  const team = CONFIG.members.filter((m) => m.roleKey !== "owner" && m.roleKey !== "dep");
+
+  $("#leadership").innerHTML = leadership.map((m) => memberCard(m, true)).join("");
+  $("#team-grid").innerHTML = team.map((m) => memberCard(m, false)).join("");
+
+  $("#team-counter").textContent = `${team.length} ${plural(team.length, ["человек", "человека", "человек"])}`;
+
+  const owner = CONFIG.members.find((m) => m.roleKey === "owner");
+  if (owner) $("#stat-owner-hours").textContent = formatHours(owner.hours);
+
+  const statMembers = $("#stat-members");
+  if (statMembers) statMembers.textContent = String(CONFIG.totalMembers ?? CONFIG.members.length);
+}
+
+function plural(n, forms) {
+  const abs = Math.abs(n) % 100;
+  const last = abs % 10;
+  if (abs > 10 && abs < 20) return forms[2];
+  if (last > 1 && last < 5) return forms[1];
+  if (last === 1) return forms[0];
+  return forms[2];
+}
+
+/* ---------------- reveal on scroll ---------------- */
+
+let revealObserver = null;
+
+function setupReveal() {
+  if (!("IntersectionObserver" in window)) {
+    $$(".reveal").forEach((el) => el.classList.add("in"));
+    return;
+  }
+
+  if (!revealObserver) {
+    revealObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("in");
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
+    );
+  }
+
+  $$(".reveal:not(.in)").forEach((el) => revealObserver.observe(el));
+}
+
+/* ---------------- mobile nav ---------------- */
+
+function setupNav() {
+  const header = $(".site-header");
+  const burger = $("#burger");
+  if (!header || !burger) return;
+
+  const closeNav = () => {
+    header.classList.remove("nav-open");
+    burger.setAttribute("aria-expanded", "false");
+    burger.setAttribute("aria-label", "Открыть меню");
+  };
+
+  burger.addEventListener("click", () => {
+    const open = header.classList.toggle("nav-open");
+    burger.setAttribute("aria-expanded", String(open));
+    burger.setAttribute("aria-label", open ? "Закрыть меню" : "Открыть меню");
+  });
+
+  $$(".site-nav a").forEach((link) => link.addEventListener("click", closeNav));
+  window.addEventListener("resize", () => {
+    if (window.innerWidth > 900) closeNav();
+  });
+}
+
+/* ---------------- applications storage ---------------- */
+
+function getApplications() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const data = raw ? JSON.parse(raw) : [];
+    return Array.isArray(data) ? data : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveApplication(app) {
+  const apps = getApplications();
+  apps.unshift(app);
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(apps.slice(0, 300)));
+  } catch {
+    /* приватный режим — молча живём дальше */
+  }
+}
+
+function makeTicket() {
+  return `STN-${Math.floor(1000 + Math.random() * 9000)}`;
+}
+
+async function sendToDiscord(app) {
+  if (!CONFIG.discordWebhook) return { skipped: true };
+
+  const payload = {
+    username: `${CONFIG.familyName} · Набор`,
+    embeds: [
+      {
+        title: "Новая заявка в фаму",
+        color: 0xffffff,
+        fields: [
+          { name: "Ник", value: app.nick, inline: true },
+          { name: "Часы", value: formatHours(app.hours), inline: true },
+          { name: "Контакт", value: app.contact || "не указан", inline: true },
+          { name: "Тикет", value: app.ticket, inline: true },
+          { name: "О себе", value: app.about.slice(0, 1000) },
+        ],
+        timestamp: app.date,
+        footer: { text: `${CONFIG.familyName} · since ${CONFIG.since}` },
+      },
+    ],
+  };
+
+  const res = await fetch(CONFIG.discordWebhook, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+
+  if (!res.ok) throw new Error(`Discord webhook responded ${res.status}`);
+  return { skipped: false };
+}
+
+/* ---------------- application form ---------------- */
+
+function setupForm() {
+  const form = $("#apply-form");
+  const success = $("#success");
+  if (!form || !success) return;
+
+  const submitBtn = $("#submit-btn");
+  const about = $("#about");
+  const charCount = $("#char-count");
+
+  about.addEventListener("input", () => {
+    charCount.textContent = `${about.value.length} / 1200`;
+  });
+
+  const setError = (name, message) => {
+    const msg = $(`[data-msg-for="${name}"]`);
+    if (msg) msg.textContent = message;
+
+    const input = form.elements[name];
+    if (input) input.classList.add("invalid");
+  };
+
+  const clearErrors = () => {
+    $$(".field-msg", form).forEach((el) => (el.textContent = ""));
+    $$(".invalid", form).forEach((el) => el.classList.remove("invalid"));
+  };
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    clearErrors();
+
+    const nick = form.elements.nick.value.trim();
+    const contact = form.elements.contact.value.trim();
+    const hoursRaw = form.elements.hours.value.trim();
+    const hours = Number(hoursRaw);
+    const aboutText = form.elements.about.value.trim();
+    const agreed = form.elements.agree.checked;
+
+    let firstInvalid = null;
+    const fail = (name, message, focusEl) => {
+      setError(name, message);
+      if (!firstInvalid) firstInvalid = focusEl || form.elements[name];
+    };
+
+    if (nick.length < 2) fail("nick", "Впиши игровой ник (минимум 2 символа).", form.elements.nick);
+
+    if (!hoursRaw) fail("hours", "Укажи, сколько часов ты наиграл.", form.elements.hours);
+    else if (!Number.isFinite(hours) || hours < 1) fail("hours", "Часы должны быть числом больше нуля.", form.elements.hours);
+    else if (hours > 100000) fail("hours", "Слишком большое число часов — проверь значение.", form.elements.hours);
+
+    if (aboutText.length < 30) fail("about", "Расскажи о себе хотя бы 30 символами.", form.elements.about);
+
+    if (!agreed) fail("agree", "Нужно согласиться с правилами фамы.", form.elements.agree);
+
+    if (firstInvalid) {
+      firstInvalid.focus({ preventScroll: false });
+      firstInvalid.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+
+    const app = {
+      id: Date.now(),
+      ticket: makeTicket(),
+      nick,
+      contact,
+      hours,
+      about: aboutText,
+      date: new Date().toISOString(),
+    };
+
+    submitBtn.disabled = true;
+    const originalLabel = submitBtn.innerHTML;
+    submitBtn.textContent = "Отправляем…";
+
+    saveApplication(app);
+
+    if (CONFIG.discordWebhook) {
+      try {
+        await sendToDiscord(app);
+      } catch (error) {
+        console.warn("Не удалось отправить заявку в Discord:", error);
+      }
+    }
+
+    submitBtn.disabled = false;
+    submitBtn.innerHTML = originalLabel;
+
+    $("#success-ticket").textContent = app.ticket;
+    $("#success-nick").textContent = app.nick;
+    $("#success-hours").textContent = formatHours(app.hours);
+
+    form.hidden = true;
+    success.hidden = false;
+    success.scrollIntoView({ behavior: "smooth", block: "center" });
+
+    if ($("#admin-modal") && !$("#admin-modal").hidden) renderApplications();
+  });
+
+  $("#apply-more").addEventListener("click", () => {
+    form.reset();
+    clearErrors();
+    charCount.textContent = "0 / 1200";
+    success.hidden = true;
+    form.hidden = false;
+    form.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+}
+
+/* ---------------- admin panel ---------------- */
+
+function renderApplications() {
+  const list = $("#admin-list");
+  if (!list) return;
+
+  const apps = getApplications();
+  list.innerHTML = "";
+
+  if (!apps.length) {
+    const empty = document.createElement("div");
+    empty.className = "admin-empty";
+    empty.textContent = "Заявок пока нет. Как только кто-то отправит форму — она появится здесь.";
+    list.appendChild(empty);
+    return;
+  }
+
+  apps.forEach((app) => {
+    const item = document.createElement("article");
+    item.className = "app-item";
+
+    const top = document.createElement("div");
+    top.className = "app-top";
+
+    const nick = document.createElement("span");
+    nick.className = "app-nick";
+    nick.textContent = app.nick;
+
+    const role = document.createElement("span");
+    role.className = "app-role";
+    if (app.roleLabel) {
+      role.textContent = app.roleLabel;
+      top.append(nick, role);
+    } else {
+      top.append(nick);
+    }
+
+    const meta = document.createElement("div");
+    meta.className = "app-meta";
+    const date = app.date ? new Date(app.date).toLocaleString("ru-RU") : "—";
+    meta.textContent = [
+      `${formatHours(app.hours)}`,
+      app.contact ? `Контакт: ${app.contact}` : "Контакт не указан",
+      `Тикет: ${app.ticket}`,
+      date,
+    ].join(" · ");
+
+    const about = document.createElement("p");
+    about.className = "app-about";
+    about.textContent = app.about;
+
+    item.append(top, meta, about);
+    list.appendChild(item);
+  });
+}
+
+function setupAdmin() {
+  const modal = $("#admin-modal");
+  if (!modal) return;
+
+  const open = () => {
+    renderApplications();
+    modal.hidden = false;
+    document.body.style.overflow = "hidden";
+    $("#admin-close").focus();
+  };
+
+  const close = () => {
+    modal.hidden = true;
+    document.body.style.overflow = "";
+  };
+
+  $("#admin-open").addEventListener("click", open);
+  $("#admin-close").addEventListener("click", close);
+
+  modal.addEventListener("click", (event) => {
+    if (event.target === modal) close();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !modal.hidden) close();
+  });
+
+  $("#admin-export").addEventListener("click", () => {
+    const apps = getApplications();
+    if (!apps.length) return;
+
+    const blob = new Blob([JSON.stringify(apps, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `stoned-applications-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  });
+
+  $("#admin-clear").addEventListener("click", () => {
+    if (!getApplications().length) return;
+    if (!window.confirm("Удалить все сохранённые заявки? Действие необратимо.")) return;
+    localStorage.removeItem(STORAGE_KEY);
+    renderApplications();
+  });
+}
+
+/* ---------------- boot ---------------- */
+
+document.addEventListener("DOMContentLoaded", () => {
+  renderRoster();
+  setupReveal();
+  setupNav();
+  setupForm();
+  setupAdmin();
+
+  const year = $("#year");
+  if (year) year.textContent = String(new Date().getFullYear());
+});
