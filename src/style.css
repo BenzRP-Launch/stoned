@@ -683,10 +683,6 @@ body.has-pointer .cursor-glow {
   opacity: 0.75;
 }
 
-.emblem picture {
-  display: contents;
-}
-
 .emblem-logo {
   position: relative;
   z-index: 1;
