@@ -696,12 +696,6 @@ body.has-pointer .cursor-glow {
   border-radius: 50%;
   mix-blend-mode: screen;
   filter: brightness(1.14) contrast(1.05) drop-shadow(0 0 26px rgba(255, 255, 255, 0.18));
-  animation: emblem-turn 42s linear infinite;
-  will-change: transform;
-}
-
-@keyframes emblem-turn {
-  to { transform: rotate(360deg); }
 }
 
 .orb {
