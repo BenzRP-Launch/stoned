@@ -173,10 +173,10 @@ function setupEmblemTilt() {
     x += (targetX - x) * 0.08;
     y += (targetY - y) * 0.08;
 
-    const rotX = (-y * 10).toFixed(2);
-    const rotY = (x * 12).toFixed(2);
-    const shiftX = (x * 7).toFixed(2);
-    const shiftY = (y * 7).toFixed(2);
+    const rotX = (-y * 14).toFixed(2);
+    const rotY = (x * 16).toFixed(2);
+    const shiftX = (x * 9).toFixed(2);
+    const shiftY = (y * 9).toFixed(2);
 
     emblem.style.transform =
       `perspective(900px) rotateX(${rotX}deg) rotateY(${rotY}deg) translate3d(${shiftX}px, ${shiftY}px, 0)`;

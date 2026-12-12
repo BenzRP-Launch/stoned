@@ -46,7 +46,10 @@ async function build() {
   await fs.remove(dist);
   await fs.ensureDir(dist);
 
-  const html = await fs.readFile(path.join(src, "index.html"), "utf8");
+  const version = Date.now().toString(36);
+  const html = (await fs.readFile(path.join(src, "index.html"), "utf8"))
+    .replace('href="style.css"', `href="style.css?v=${version}"`)
+    .replace('src="js/app.js"', `src="js/app.js?v=${version}"`);
   const htmlOut = await minify(html, {
     collapseWhitespace: true,
     conservativeCollapse: false,
