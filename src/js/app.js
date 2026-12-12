@@ -9,11 +9,11 @@ const CONFIG = {
   totalMembers: 120,
 
   members: [
-    { nick: "chupa", roleKey: "owner", role: "Овнер", hours: 11290, since: 2021, note: "chupapochka. · twitch.tv/chupa_qq" },
+    { nick: "chupa", roleKey: "owner", role: "Лидер", hours: 11290, since: 2021, note: "chupapochka. · twitch.tv/chupa_qq" },
     { nick: "OWNER", roleKey: "dep", role: "Деп-лидер", hours: 5210, since: 2022, note: ".podsolyami. · tier 1" },
     { nick: "NIKITA", roleKey: "dep", role: "Деп-лидер", hours: 8743, since: 2022, note: "valerapylesos" },
     { nick: "MIN1X", roleKey: "dep", role: "Деп-лидер", hours: 4142, since: 2025, note: "min1x_ · twitch.tv/min1xw" },
-    { nick: "sayko", roleKey: "high", role: "Хай-состав", hours: 3411, since: 2025, note: "korolevskiy_xvil" },
+    { nick: "sayko", roleKey: "high", role: "Старшие", hours: 3411, since: 2025, note: "korolevskiy_xvil" },
     { nick: "sever", roleKey: "main", role: "Мейн", hours: 4956, since: 2023, note: "masonnewb" },
     { nick: "nate", roleKey: "main", role: "Мейн", hours: 8921, since: 2023, note: "krayzel337 · twitch.tv/krayze_v_ghetto" },
     { nick: "holo", roleKey: "main", role: "Мейн", hours: 2872, since: 2024, note: "holoholo134" },
@@ -67,7 +67,7 @@ function memberCard(member, isLeader) {
         <p class="member-note">${formatNote(member.note)}</p>
         <div class="member-meta">
           <span class="member-hours">${formatHours(member.hours)}</span>
-          <span class="member-since">в фаме с ${escapeHtml(member.since)}</span>
+          <span class="member-since">в семье с ${escapeHtml(member.since)}</span>
         </div>
       </div>
     </article>`;
