@@ -649,6 +649,8 @@ body.has-pointer .cursor-glow {
   border-radius: 50%;
   display: grid;
   place-items: center;
+  transform-style: preserve-3d;
+  will-change: transform;
   background:
     radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.09), transparent 58%),
     radial-gradient(circle at 70% 80%, rgba(255, 255, 255, 0.05), transparent 60%),

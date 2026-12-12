@@ -27,7 +27,7 @@ const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
 /* управление фоновыми эффектами (см. setupFxToggle) */
-const fx = { particles: null, cursor: null };
+const fx = { particles: null, cursor: null, emblem: null };
 
 const formatHours = (n) => `${Number(n).toLocaleString("ru-RU")} ч`;
 const escapeHtml = (str) =>
@@ -151,6 +151,82 @@ function setupNav() {
 }
 
 /* ---------------- boot ---------------- */
+
+/* ---------------- emblem tilt ---------------- */
+
+function setupEmblemTilt() {
+  const emblem = $(".emblem");
+  if (!emblem) return;
+  if (!window.matchMedia("(pointer: fine)").matches) return;
+
+  let targetX = 0;
+  let targetY = 0;
+  let x = 0;
+  let y = 0;
+  let frame = null;
+  let rect = null;
+  let enabled = !document.documentElement.classList.contains("fx-off");
+
+  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+  const render = () => {
+    x += (targetX - x) * 0.08;
+    y += (targetY - y) * 0.08;
+
+    const rotX = (-y * 10).toFixed(2);
+    const rotY = (x * 12).toFixed(2);
+    const shiftX = (x * 7).toFixed(2);
+    const shiftY = (y * 7).toFixed(2);
+
+    emblem.style.transform =
+      `perspective(900px) rotateX(${rotX}deg) rotateY(${rotY}deg) translate3d(${shiftX}px, ${shiftY}px, 0)`;
+
+    const settled = Math.abs(targetX - x) < 0.001 && Math.abs(targetY - y) < 0.001;
+    frame = settled ? null : requestAnimationFrame(render);
+  };
+
+  const start = () => {
+    if (!frame) frame = requestAnimationFrame(render);
+  };
+
+  window.addEventListener(
+    "pointermove",
+    (event) => {
+      if (event.pointerType === "touch" || !enabled) return;
+      rect = emblem.getBoundingClientRect();
+      const halfW = rect.width / 2 || 1;
+      const halfH = rect.height / 2 || 1;
+      targetX = clamp((event.clientX - (rect.left + halfW)) / halfW, -1, 1);
+      targetY = clamp((event.clientY - (rect.top + halfH)) / halfH, -1, 1);
+      start();
+    },
+    { passive: true }
+  );
+
+  const reset = () => {
+    targetX = 0;
+    targetY = 0;
+    start();
+  };
+
+  document.documentElement.addEventListener("mouseleave", reset);
+  window.addEventListener("blur", reset);
+
+  return {
+    setEnabled(on) {
+      enabled = on;
+      if (!on) {
+        if (frame) {
+          cancelAnimationFrame(frame);
+          frame = null;
+        }
+        emblem.style.transform = "";
+      } else {
+        reset();
+      }
+    },
+  };
+}
 
 /* ---------------- background particles ---------------- */
 
@@ -426,6 +502,7 @@ function setupFxToggle() {
 
     if (fx.particles) fx.particles.setEnabled(on);
     if (fx.cursor) fx.cursor.setEnabled(on);
+    if (fx.emblem) fx.emblem.setEnabled(on);
 
     try {
       localStorage.setItem("stoned_fx", on ? "on" : "off");
@@ -442,6 +519,7 @@ document.addEventListener("DOMContentLoaded", () => {
   renderRoster();
   setupReveal();
   setupNav();
+  fx.emblem = setupEmblemTilt() || null;
   fx.particles = setupParticles() || null;
   fx.cursor = setupCursorGlow() || null;
   setupFxToggle();
