@@ -12,7 +12,7 @@ const CONFIG = {
     { nick: "chupa", roleKey: "owner", role: "Овнер", hours: 11290, since: 2021, note: "chupapochka. · twitch.tv/chupa_qq" },
     { nick: "OWNER", roleKey: "dep", role: "Деп-лидер", hours: 5210, since: 2022, note: ".podsolyami. · tier 1" },
     { nick: "NIKITA", roleKey: "dep", role: "Деп-лидер", hours: 8743, since: 2022, note: "valerapylesos" },
-    { nick: "MIN1X", roleKey: "high", role: "Хай-состав", hours: 4142, since: 2025, note: "min1x_ · twitch.tv/min1xw" },
+    { nick: "MIN1X", roleKey: "dep", role: "Деп-лидер", hours: 4142, since: 2025, note: "min1x_ · twitch.tv/min1xw" },
     { nick: "sayko", roleKey: "high", role: "Хай-состав", hours: 3411, since: 2025, note: "korolevskiy_xvil" },
     { nick: "sever", roleKey: "main", role: "Мейн", hours: 4956, since: 2023, note: "masonnewb" },
     { nick: "nate", roleKey: "main", role: "Мейн", hours: 8921, since: 2023, note: "krayzel337 · twitch.tv/krayze_v_ghetto" },
